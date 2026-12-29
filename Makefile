@@ -4,11 +4,12 @@ BUILD_DIR := build-flatpak
 REPO_DIR := flatpak-repo
 BUNDLE := yakuake-devel.flatpak
 
-.PHONY: help build flatpak-build flatpak-run flatpak-bundle flatpak-uninstall flatpak-purge
+.PHONY: help build flatpak-build flatpak-install flatpak-run flatpak-bundle flatpak-uninstall flatpak-purge
 
 help:
 	@echo "make build             Build Yakuake natively in build/"
-	@echo "make flatpak-build     Build and install $(APP_ID)"
+	@echo "make flatpak-build     Build $(APP_ID)"
+	@echo "make flatpak-install   Install or update the built $(APP_ID)"
 	@echo "make flatpak-run       Run $(APP_ID)"
 	@echo "make flatpak-bundle    Create $(BUNDLE)"
 	@echo "make flatpak-uninstall Remove $(APP_ID), keeping its settings"
@@ -18,7 +19,10 @@ build:
 	cmake --build build
 
 flatpak-build:
-	flatpak-builder --force-clean --user --install-deps-from=flathub --repo=$(REPO_DIR) --install $(BUILD_DIR) $(MANIFEST)
+	flatpak-builder --force-clean --user --install-deps-from=flathub --repo=$(REPO_DIR) $(BUILD_DIR) $(MANIFEST)
+
+flatpak-install: flatpak-bundle
+	flatpak install --user --or-update --bundle $(BUNDLE)
 
 flatpak-run:
 	flatpak run $(APP_ID)

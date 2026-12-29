@@ -938,6 +938,8 @@ void TabBar::setTabTitle(int sessionId, const QString &newTitle, InteractiveType
         m_tabTitlesSetInteractive.remove(sessionId);
 
     Q_EMIT tabTitleEdited(sessionId, newTitle);
+    if (interactive)
+        Q_EMIT customTabTitleChanged();
     update();
 }
 

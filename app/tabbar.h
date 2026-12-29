@@ -67,6 +67,7 @@ Q_SIGNALS:
     void tabContextMenuClosed();
     void lastTabClosed();
     void tabTitleEdited(int sessionId, QString title);
+    void customTabTitleChanged();
 
 protected:
     bool event(QEvent *event) override;

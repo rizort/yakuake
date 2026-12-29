@@ -132,6 +132,14 @@ MainWindow::MainWindow(QWidget *parent)
     if (!Settings::restoreTabs() || !SessionRestore::restore(m_sessionStack, m_tabBar))
         m_sessionStack->addSession();
 
+    // Persist manual title changes immediately, even if the desktop session ends
+    // without delivering a normal window close event. Connect after restoring so
+    // that a partially restored session is never saved.
+    connect(m_tabBar, &TabBar::customTabTitleChanged, this, [this]() {
+        if (Settings::restoreTabs())
+            SessionRestore::save(m_sessionStack, m_tabBar, true);
+    });
+
     if (Settings::firstRun()) {
         QMetaObject::invokeMethod(this, "toggleWindowState", Qt::QueuedConnection);
         QMetaObject::invokeMethod(this, "showFirstRunDialog", Qt::QueuedConnection);
